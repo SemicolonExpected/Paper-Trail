@@ -1,0 +1,44 @@
+{
+  "harness": "claude-code",
+  "note": "Template for Claude Code. Copy to <AgentSettings>/agent-harness.json only if your own description fails the self-test. session_ids is 'shared' because subagents' hook payloads are assumed to carry the parent's session_id (not checked).",
+  "capabilities": {"hooks": true, "can_block": true, "session_ids": "shared", "detached_processes": true, "user_messages": true},
+  "mapping": {
+    "event_field": "hook_event_name",
+    "events": {"PreToolUse": "before_tool", "PostToolUse": "after_tool", "PostToolUseFailure": "tool_failed",
+               "SessionStart": "session_start", "FileChanged": "file_changed"},
+    "fields": {"session": "session_id", "agent_id": "agent_id", "tool": "tool_name", "input": "tool_input",
+               "output": "tool_response", "cwd": "cwd", "call_id": "tool_use_id", "source": "source"},
+    "changed_path_field": "file_path",
+    "tools": {
+      "Write": {"kind": "write", "path": "file_path"},
+      "Edit": {"kind": "edit", "path": "file_path"},
+      "MultiEdit": {"kind": "edit", "path": "file_path"},
+      "NotebookEdit": {"kind": "edit", "path": "notebook_path"},
+      "Read": {"kind": "read", "path": "file_path"},
+      "Bash": {"kind": "shell", "command": "command"},
+      "PowerShell": {"kind": "shell", "command": "command"},
+      "re:mcp__.*browser.*|mcp__claude-in-chrome__.*|mcp__playwright__.*": {"kind": "browser", "url": "url"}
+    },
+    "replies": {
+      "deny": {"stdout": {"hookSpecificOutput": {"hookEventName": "{event_raw}", "permissionDecision": "deny",
+                                                 "permissionDecisionReason": "{agent}"}, "systemMessage": "{user}"}},
+      "notify": {"stdout": {"hookSpecificOutput": {"hookEventName": "{event_raw}", "additionalContext": "{agent}",
+                                                   "watchPaths": "{watch_paths}"}, "systemMessage": "{user}"}},
+      "none:file_changed": {"stdout": {"watchPaths": "{watch_paths}"}},
+      "none": {"stdout": {"hookSpecificOutput": {"hookEventName": "{event_raw}", "watchPaths": "{watch_paths}"}}}
+    }
+  },
+  "samples": {
+    "write": {"session_id": "probe-session", "hook_event_name": "PreToolUse", "tool_name": "Write", "cwd": "/tmp/harness-probe",
+              "tool_input": {"file_path": "/tmp/harness-probe/new.txt", "content": "probe"}, "tool_use_id": "toolu_probe_1"},
+    "edit": {"session_id": "probe-session", "hook_event_name": "PostToolUse", "tool_name": "Edit", "cwd": "/tmp/harness-probe",
+             "tool_input": {"file_path": "/tmp/harness-probe/a.txt", "old_string": "a", "new_string": "b"},
+             "tool_response": {"filePath": "/tmp/harness-probe/a.txt"}, "tool_use_id": "toolu_probe_2"},
+    "shell": {"session_id": "probe-session", "hook_event_name": "PreToolUse", "tool_name": "Bash", "cwd": "/tmp/harness-probe",
+              "tool_input": {"command": "cat /tmp/harness-probe/a.txt"}, "tool_use_id": "toolu_probe_3"},
+    "session_start": {"session_id": "probe-session", "hook_event_name": "SessionStart", "source": "startup", "cwd": "/tmp/harness-probe"},
+    "browser": {"session_id": "probe-session", "hook_event_name": "PostToolUse", "tool_name": "mcp__remote-browser__browser_navigate",
+                "tool_input": {"url": "https://example.com/"}, "cwd": "/tmp/harness-probe",
+                "tool_response": "### Page\n- Page URL: https://example.com/\n- Page Title: Example Domain\n"}
+  }
+}
