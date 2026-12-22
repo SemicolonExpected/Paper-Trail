@@ -1,2 +1,2 @@
 # Paper-Trail
-Paper trail to audit your agent.
+Paper trail, a plugin/skill bundle to audit your agent.
