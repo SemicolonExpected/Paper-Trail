@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "bundle": "paper-trail",
+  "note": "Machine-readable list of the bundle's skills. bundle_install.py reads it to find skills already installed that may do the same jobs. Each function is one capability, with words that would show up in another skill's name or description if it does the same.",
+  "skills": [
+    {
+      "name": "tool-log",
+      "title": "ToolLog",
+      "status": "v2 draft; not yet harness-neutral",
+      "summary": "Logs every tool call, exact command and full output, to daily JSONL files, merged per day, flattened to plain text.",
+      "functions": [
+        {
+          "id": "log-tool-calls",
+          "what": "record each tool call's command and output",
+          "words": [
+            "tool call",
+            "tool log",
+            "command log",
+            "call log",
+            "transcript",
+            "audit"
+          ]
+        },
+        {
+          "id": "flatten-logs",
+          "what": "turn JSONL logs into plain text",
+          "words": [
+            "jsonl",
+            "flatten",
+            "plain text log"
+          ]
+        },
+        {
+          "id": "redact-secrets",
+          "what": "take secrets out of logs",
+          "words": [
+            "redact",
+            "secret",
+            "token"
+          ]
+        }
+      ],
+      "needs": [
+        "python3"
+      ],
+      "hooks": [
+        "after_tool on every tool"
+      ],
+      "settings": "AgentSettings/tool-log",
+      "data": "Logs/YYYY-MM"
+    },
+    {
+      "name": "file-changelog",
+      "title": "FileChangelog",
+      "summary": "Stops an agent writing over the user's edits from an out-of-date copy, and keeps a diff changelog with every version revertible.",
+      "functions": [
+        {
+          "id": "stale-write-guard",
+          "what": "stop or warn before a write over edits the agent hasn't read",
+          "words": [
+            "overwrite",
+            "stale",
+            "conflict",
+            "out of date",
+            "guard",
+            "clobber",
+            "lost edits"
+          ]
+        },
+        {
+          "id": "file-diff-log",
+          "what": "log a diff for every change to watched text files, with who made it",
+          "words": [
+            "changelog",
+            "diff",
+            "file changes",
+            "track changes",
+            "file history"
+          ]
+        },
+        {
+          "id": "file-versions",
+          "what": "keep earlier versions and revert to one",
+          "words": [
+            "revert",
+            "restore",
+            "versions",
+            "snapshot",
+            "undo",
+            "checkpoint",
+            "rewind"
+          ]
+        },
+        {
+          "id": "rename-delete-notice",
+          "what": "notice deleted or renamed files",
+          "words": [
+            "deleted",
+            "renamed",
+            "moved"
+          ]
+        }
+      ],
+      "needs": [
+        "python3",
+        "git (optional)",
+        "bash (optional)"
+      ],
+      "hooks": [
+        "before_tool, after_tool, tool_failed on write/edit/shell/read tools",
+        "session_start without session-startup"
+      ],
+      "settings": "AgentSettings/file-changelog",
+      "data": "FileChanges/ beside watched files, or <home>/FileChanges"
+    },
+    {
+      "name": "session-startup",
+      "title": "SessionStartUp",
+      "summary": "Runs every skill's start-of-session item side by side, each with a time limit, and reports only problems.",
+      "functions": [
+        {
+          "id": "start-items",
+          "what": "run start-up items in parallel with timeouts, order and once-a-day rules",
+          "words": [
+            "session start",
+            "startup",
+            "start-up",
+            "on start",
+            "boot",
+            "init script"
+          ]
+        },
+        {
+          "id": "startup-log",
+          "what": "log each start-up run at a chosen level",
+          "words": [
+            "startup log",
+            "start-up log"
+          ]
+        },
+        {
+          "id": "aggregator-routing",
+          "what": "decide which start-up runner each skill's item goes to",
+          "words": [
+            "aggregator",
+            "routing"
+          ]
+        }
+      ],
+      "needs": [
+        "python3",
+        "bash"
+      ],
+      "hooks": [
+        "session_start"
+      ],
+      "settings": "AgentSettings/session-startup",
+      "data": "Logs/StartUp"
+    },
+    {
+      "name": "scheduled-backups",
+      "title": "ScheduledBackups",
+      "summary": "Backs up each skill's data in batches, each with its own schedule, MANIFEST and optional preprocessing; redacted unless asked.",
+      "functions": [
+        {
+          "id": "backup-batches",
+          "what": "back up folders listed in MANIFESTs on a schedule",
+          "words": [
+            "backup",
+            "back up",
+            "archive",
+            "sync",
+            "copy to"
+          ]
+        },
+        {
+          "id": "backup-preprocess",
+          "what": "redact or transform before backing up",
+          "words": [
+            "preprocess",
+            "redact"
+          ]
+        }
+      ],
+      "needs": [
+        "python3",
+        "bash",
+        "a backup destination or tool"
+      ],
+      "hooks": [],
+      "settings": "AgentSettings/scheduled-backups",
+      "data": "the destination the user picks"
+    },
+    {
+      "name": "agent-browser-history",
+      "title": "AgentBrowserHistory",
+      "summary": "Keeps a history of every page the agent's browser lands on, with where it came from, and daily readable views.",
+      "functions": [
+        {
+          "id": "browser-history",
+          "what": "log each page the agent's browser lands on",
+          "words": [
+            "browser history",
+            "browsing history",
+            "visited pages",
+            "page log",
+            "web history"
+          ]
+        },
+        {
+          "id": "browse-paths",
+          "what": "show how pages led to each other as a tree",
+          "words": [
+            "navigation path",
+            "referrer",
+            "click path",
+            "breadcrumb"
+          ]
+        }
+      ],
+      "needs": [
+        "python3",
+        "bash (optional)"
+      ],
+      "hooks": [
+        "after_tool on browser tools"
+      ],
+      "settings": "AgentSettings/agent-browser-history",
+      "data": "Logs/BrowserHistory"
+    }
+  ]
+}

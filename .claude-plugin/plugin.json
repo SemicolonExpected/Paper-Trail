@@ -1,0 +1,8 @@
+{
+  "name": "paper-trail",
+  "version": "0.1.0",
+  "description": "A paper trail for agents: logs every tool call, keeps a changelog of every file it touches so edits can be compared or rolled back, records its browser history, runs start-up tasks, and backs it all up on a schedule.",
+  "author": {
+    "name": "SemicolonExpected"
+  }
+}
